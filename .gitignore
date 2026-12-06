@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.log
+state.json
+voicebox_state.json
+.env
+# Media you supply yourself (not distributed with the code)
+campaign/audio/music/**/*.mp3
+campaign/audio/music/**/*.wav
+campaign/audio/sfx/*.mp3
+campaign/audio/sfx/*.wav
+campaign/avatars/*.png
+campaign/avatars/*.jpg
+campaign/handouts/*.png
+campaign/scenes/*.png
+campaign/server/
+campaign/recaps/
