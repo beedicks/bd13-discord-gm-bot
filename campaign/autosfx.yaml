@@ -1,0 +1,82 @@
+# ─────────────────────────────────────────────────────────────
+#  Auto sound effects · sounds for other dice bots' rolls and for /roll. /reload after editing.
+# ─────────────────────────────────────────────────────────────
+enabled: true
+channels:
+- the-table
+cooldown_seconds: 2
+log_rolls: false
+action_rules:
+- sfx: spell
+  words:
+  - spell
+  - cast
+  - casts
+  - fireball
+  - magic missile
+  - eldritch
+  - arcana
+  - cantrip
+  - ritual
+  - smite
+- sfx: sword
+  words:
+  - sword
+  - longsword
+  - shortsword
+  - greatsword
+  - rapier
+  - scimitar
+  - axe
+  - greataxe
+  - dagger
+  - slash
+  - stab
+  - melee
+  - attack
+- sfx: bow
+  words:
+  - bow
+  - longbow
+  - shortbow
+  - crossbow
+  - arrow
+  - bolt
+  - ranged
+- sfx: explosion
+  words:
+  - explode
+  - explosion
+  - bomb
+  - alchemist
+  - thunderwave
+- sfx: wood-door
+  words:
+  - door
+  - lockpick
+  - thieves' tools
+  - pick the lock
+- sfx: page-turn
+  words:
+  - history
+  - investigation
+  - religion
+  - research
+  - read
+  - library
+- sfx: coins
+  words:
+  - persuasion
+  - haggle
+  - bribe
+  - gold
+  - pay
+  - coins
+- sfx: chest-open
+  words:
+  - chest
+  - loot
+  - treasure
+  - search
+result_sounds: {}
+result_delay_ms: 700

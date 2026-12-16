@@ -1,0 +1,25 @@
+# ─────────────────────────────────────────────────────────────
+#  BD-13 settings · written by setup.py, safe to edit. Restart the bot (or /reload) after editing.
+# ─────────────────────────────────────────────────────────────
+guild_id: YOUR_DISCORD_SERVER_ID
+system: generic
+genre: fantasy
+campaign_name: My Campaign
+bot_name: BD-13
+bot_persona: a dry-witted old chronicler who has seen too many adventurers make bad decisions
+bot_avatar: avatars/bot.png
+gm_role: Game Master
+table_channel: the-table
+recap_channel: session-log
+jobs_channel: job-board
+voice_channel: Game Night
+log_title: Session Log
+board_item: Quest
+recap_npc: bot
+recap_model: claude-sonnet-5-5
+music_volume: 0.5
+sfx_volume: 0.85
+fade_seconds: 3
+sfx_folder: audio/sfx
+voice_link: true
+scene_voice: me

@@ -1,0 +1,13 @@
+# ─────────────────────────────────────────────────────────────
+#  NPCs · /npc <key> <message> posts as them. avatar: a square PNG/JPG in campaign/avatars/.
+# ─────────────────────────────────────────────────────────────
+npcs:
+  bot:
+    name: BD-13
+    avatar: avatars/bot.png
+  innkeeper:
+    name: The Innkeeper
+    avatar: avatars/innkeeper.png
+  villain:
+    name: The Masked Stranger
+    avatar: avatars/villain.png

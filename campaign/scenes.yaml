@@ -1,0 +1,32 @@
+# ─────────────────────────────────────────────────────────────
+#  Scenes · /scene <key>. music: a folder under campaign/ (several files = shuffled playlist).
+# ─────────────────────────────────────────────────────────────
+scenes:
+  opening:
+    title: Session Start
+    subtitle: Previously, on our adventure...
+    music: audio/music/opening
+    gm_note: Recap last session, then run /scene for the first location.
+  tavern:
+    title: The Crooked Lantern
+    subtitle: Warm fire, cheap ale, loose lips.
+    music: audio/music/tavern
+    sfx: wood-door
+    posts:
+    - npc: innkeeper
+      text: Sit anywhere. Mind the stain.
+  travel:
+    title: On the Road
+    music: audio/music/travel
+  combat:
+    title: Ambush!
+    music: audio/music/combat
+    sfx: sword
+    trackers:
+      danger: show
+  finale:
+    title: The Reckoning
+    music: audio/music/finale
+    posts:
+    - npc: villain
+      text: You're too late.

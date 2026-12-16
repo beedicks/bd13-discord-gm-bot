@@ -1,0 +1,1 @@
+Sound effects; the file name is the /sfx name. Run fetch_sfx.py for a starter set.

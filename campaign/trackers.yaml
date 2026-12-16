@@ -1,0 +1,19 @@
+# ─────────────────────────────────────────────────────────────
+#  Trackers · pinned cards like danger clocks or chases. /track <name> up|down|set|reset|show
+# ─────────────────────────────────────────────────────────────
+trackers:
+  danger:
+    label: Danger
+    min: 0
+    max: 5
+    start: 0
+    filled: 🟥
+    empty: ⬛
+    levels:
+      3:
+        name: Alarm
+        sfx: alarm-short
+        effect: Reinforcements are on their way.
+      5:
+        name: Overrun
+        flavor: There are too many of them.

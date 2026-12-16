@@ -1,0 +1,108 @@
+# ─────────────────────────────────────────────────────────────
+#  Voice Box voices · one button per voice. See presets/voices.yaml for more recipes.
+#  Effects (all settings optional):
+#    PitchShift: semitones (-12 deep ... +12 high; stay within ±7)
+#    HighpassFilter / LowpassFilter: cutoff_frequency_hz
+#    LowShelfFilter / HighShelfFilter: cutoff_frequency_hz, gain_db
+#    PeakFilter: cutoff_frequency_hz, gain_db, q        (900-1500 Hz boost = nasal)
+#    Distortion: drive_db       Bitcrush: bit_depth (16 clean ... 6 crunchy)
+#    Chorus / Phaser: rate_hz, depth, mix               Reverb: room_size, wet_level, dry_level
+#    Delay: delay_seconds, feedback, mix (5-10 ms with feedback = metallic)
+#    Compressor: threshold_db, ratio                    Gain: gain_db
+#    RingMod: freq_hz, mix (robot buzz)   Static: amount, crackle (radio)   Clipping: threshold_db
+#  key: the number key that selects the voice in the Voice Box window.
+#  npcs: [key, ...] makes /npc <key> use this voice (an NPC whose key matches a voice needs none).
+# ─────────────────────────────────────────────────────────────
+pre:
+- NoiseGate:
+    threshold_db: -48
+    ratio: 4
+    release_ms: 150
+post:
+- Limiter:
+    threshold_db: -1.0
+voices:
+  me:
+    label: My voice
+    key: '0'
+    effects: []
+  bot:
+    label: BD-13
+    preset: robot
+    key: '1'
+    avatar: avatars/bot.png
+    effects:
+    - PitchShift:
+        semitones: -1
+    - HighpassFilter:
+        cutoff_frequency_hz: 220
+    - RingMod:
+        freq_hz: 60
+        mix: 0.55
+    - Delay:
+        delay_seconds: 0.0045
+        feedback: 0.7
+        mix: 0.45
+    - PeakFilter:
+        cutoff_frequency_hz: 900
+        gain_db: -10
+        q: 0.7
+    - PeakFilter:
+        cutoff_frequency_hz: 3200
+        gain_db: 6
+        q: 1.0
+    - Bitcrush:
+        bit_depth: 9
+    - Gain:
+        gain_db: 12
+  innkeeper:
+    label: The Innkeeper
+    preset: elder
+    key: '2'
+    avatar: avatars/innkeeper.png
+    effects:
+    - PitchShift:
+        semitones: -2
+    - LowpassFilter:
+        cutoff_frequency_hz: 5500
+    - Distortion:
+        drive_db: 3
+    - Compressor:
+        threshold_db: -20
+        ratio: 3
+    - Gain:
+        gain_db: 1
+  villain:
+    label: The Masked Stranger
+    preset: sinister
+    key: '3'
+    avatar: avatars/villain.png
+    effects:
+    - PitchShift:
+        semitones: -2
+    - HighpassFilter:
+        cutoff_frequency_hz: 140
+    - PeakFilter:
+        cutoff_frequency_hz: 320
+        gain_db: -5
+        q: 0.9
+    - PeakFilter:
+        cutoff_frequency_hz: 3000
+        gain_db: 8
+        q: 1.1
+    - HighShelfFilter:
+        cutoff_frequency_hz: 6500
+        gain_db: 4
+    - Distortion:
+        drive_db: 7
+    - Compressor:
+        threshold_db: -24
+        ratio: 5
+        attack_ms: 3
+        release_ms: 80
+    - Chorus:
+        rate_hz: 0.2
+        depth: 0.12
+        mix: 0.12
+    - Gain:
+        gain_db: 3

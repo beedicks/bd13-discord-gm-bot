@@ -1,0 +1,14 @@
+# ─────────────────────────────────────────────────────────────
+#  Job / quest board · /job post <key>. fixer: the NPC key who offers it.
+# ─────────────────────────────────────────────────────────────
+jobs:
+  first-job:
+    title: A Simple Delivery
+    fixer: bot
+    pay: Name your price
+    where: Wherever the story starts
+    text: An easy job. What could go wrong?
+    terms:
+    - Half up front
+    - No questions asked
+    gm_note: Something goes wrong.

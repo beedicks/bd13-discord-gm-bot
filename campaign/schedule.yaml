@@ -1,0 +1,10 @@
+# ─────────────────────────────────────────────────────────────
+#  Scheduled posts · posted automatically between sessions while the bot is running.
+# ─────────────────────────────────────────────────────────────
+posts:
+- id: reminder
+  enabled: false
+  when: 2030-01-01 18:00
+  channel: the-table
+  npc: bot
+  text: Game tonight! Bring snacks.

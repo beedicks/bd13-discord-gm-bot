@@ -53,5 +53,9 @@ if errorlevel 1 (
 
 echo.
 echo === Done! ===
-echo Close this window. Next time, double-click start_bd13.bat to run BD-13.
+echo.
+echo Starting the setup wizard (you can also run setup.bat any time later)...
+%PY% setup.py
+echo.
+echo Next time, double-click start_bd13.bat to run BD-13.
 pause

@@ -1,0 +1,1 @@
+Square PNG/JPG portraits named like the avatar: lines in npcs.yaml.

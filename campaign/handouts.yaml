@@ -1,0 +1,8 @@
+# ─────────────────────────────────────────────────────────────
+#  Handouts · /handout <key> posts one. file: an image or PDF under campaign/handouts/.
+# ─────────────────────────────────────────────────────────────
+handouts:
+  welcome:
+    title: Welcome to My Campaign
+    text: Session zero notes, house rules, or a map. Edit campaign/handouts.yaml.
+    npc: bot
