@@ -14,3 +14,13 @@ jobs:
           python-version: "3.12"
       - name: Check every Python file compiles
         run: python -m compileall -q .
+      - name: Install dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libportaudio2
+          pip install -r requirements.txt pytest pyflakes
+      - name: Run the tests
+        run: python -m pytest -q
+      - name: Starter campaign is up to date
+        run: |
+          python setup.py --defaults
+          git diff --exit-code -- campaign/
