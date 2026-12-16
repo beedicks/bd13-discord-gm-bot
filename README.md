@@ -1,5 +1,7 @@
 # BD-13: Discord GM Console
 
+[![Python checks](https://github.com/beedicks/bd13-discord-gm-bot/actions/workflows/python-check.yml/badge.svg)](https://github.com/beedicks/bd13-discord-gm-bot/actions/workflows/python-check.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+
 BD-13 is a Python Discord bot that runs the atmosphere for a live tabletop RPG session, so the game master can focus on the story. One slash command sets the music, plays sound effects, posts handouts and NPC messages, and updates on-screen trackers. An AI feature turns the GM's rough notes into an in-character session recap with Claude.
 
 It was built for a Star Wars: Edge of the Empire campaign, but everything campaign-specific lives in YAML files, so it adapts to any game.
