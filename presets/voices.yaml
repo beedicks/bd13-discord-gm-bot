@@ -1,0 +1,146 @@
+# ─────────────────────────────────────────────────────────────
+#  Voice presets  ·  setup.py offers these when you give an NPC a voice.
+#  Copy any of them into campaign/voices.yaml and tweak the numbers.
+#  Effect reference: see the top of campaign/voices.yaml.
+# ─────────────────────────────────────────────────────────────
+presets:
+
+  robot:
+    label: "Robot / droid"
+    about: "Metallic buzz with a hollow throat. Androids, AIs, constructs."
+    effects:
+      - PitchShift: {semitones: -1}
+      - HighpassFilter: {cutoff_frequency_hz: 220}
+      - RingMod: {freq_hz: 60, mix: 0.55}
+      - Delay: {delay_seconds: 0.0045, feedback: 0.7, mix: 0.45}
+      - PeakFilter: {cutoff_frequency_hz: 900, gain_db: -10, q: 0.7}
+      - PeakFilter: {cutoff_frequency_hz: 3200, gain_db: 6, q: 1.0}
+      - Bitcrush: {bit_depth: 9}
+      - Gain: {gain_db: 12}
+
+  giant:
+    label: "Giant / monster"
+    about: "Huge, deep and rumbling. Ogres, crime lords, dragons in human form."
+    effects:
+      - PitchShift: {semitones: -7}
+      - LowShelfFilter: {cutoff_frequency_hz: 180, gain_db: 6}
+      - Distortion: {drive_db: 4}
+      - Reverb: {room_size: 0.55, damping: 0.6, wet_level: 0.16, dry_level: 0.9}
+      - Gain: {gain_db: -11}
+
+  small-creature:
+    label: "Small creature"
+    about: "Higher and a little gritty. Goblins, imps, kobolds, sidekicks."
+    effects:
+      - PitchShift: {semitones: 4}
+      - PeakFilter: {cutoff_frequency_hz: 700, gain_db: 5, q: 0.9}
+      - Distortion: {drive_db: 5}
+      - Gain: {gain_db: -5}
+
+  sinister:
+    label: "Sinister"
+    about: "Close, sharp and hissing. Villains, cultists, snakes in the grass."
+    effects:
+      - PitchShift: {semitones: -2}
+      - HighpassFilter: {cutoff_frequency_hz: 140}
+      - PeakFilter: {cutoff_frequency_hz: 320, gain_db: -5, q: 0.9}
+      - PeakFilter: {cutoff_frequency_hz: 3000, gain_db: 8, q: 1.1}
+      - HighShelfFilter: {cutoff_frequency_hz: 6500, gain_db: 4}
+      - Distortion: {drive_db: 7}
+      - Compressor: {threshold_db: -24, ratio: 5, attack_ms: 3, release_ms: 80}
+      - Chorus: {rate_hz: 0.2, depth: 0.12, mix: 0.12}
+      - Gain: {gain_db: 3}
+
+  bright:
+    label: "Bright and young"
+    about: "A little higher and airier. Younger characters, fey, cheerful types."
+    effects:
+      - PitchShift: {semitones: 3}
+      - HighShelfFilter: {cutoff_frequency_hz: 5000, gain_db: 2}
+      - Chorus: {rate_hz: 0.4, depth: 0.12, mix: 0.2}
+      - Gain: {gain_db: 1}
+
+  nervous:
+    label: "Nasal and nervous"
+    about: "Thin and pinched. Bureaucrats, informants, worriers."
+    effects:
+      - PitchShift: {semitones: 2}
+      - HighpassFilter: {cutoff_frequency_hz: 220}
+      - PeakFilter: {cutoff_frequency_hz: 1200, gain_db: 7, q: 1.0}
+      - Gain: {gain_db: 2}
+
+  helmet:
+    label: "Armored helmet"
+    about: "Talking through a mask with a tiny speaker. Soldiers, guards, knights in full plate."
+    effects:
+      - PitchShift: {semitones: -1}
+      - Compressor: {threshold_db: -24, ratio: 6}
+      - HighpassFilter: {cutoff_frequency_hz: 650}
+      - HighpassFilter: {cutoff_frequency_hz: 650}
+      - LowpassFilter: {cutoff_frequency_hz: 2600}
+      - LowpassFilter: {cutoff_frequency_hz: 2600}
+      - PeakFilter: {cutoff_frequency_hz: 1700, gain_db: 9, q: 2.5}
+      - Clipping: {threshold_db: -20}
+      - Delay: {delay_seconds: 0.0022, feedback: 0.55, mix: 0.3}
+      - Bitcrush: {bit_depth: 10}
+      - Gain: {gain_db: 13}
+
+  radio:
+    label: "Radio / phone"
+    about: "Handheld radio with hiss and pops. Comms, phone calls, walkie-talkies."
+    effects:
+      - Compressor: {threshold_db: -26, ratio: 8, attack_ms: 2, release_ms: 60}
+      - Static: {amount: 0.18, crackle: 0.5}
+      - HighpassFilter: {cutoff_frequency_hz: 450}
+      - HighpassFilter: {cutoff_frequency_hz: 450}
+      - LowpassFilter: {cutoff_frequency_hz: 2800}
+      - LowpassFilter: {cutoff_frequency_hz: 2800}
+      - PeakFilter: {cutoff_frequency_hz: 1200, gain_db: 7, q: 1.4}
+      - Clipping: {threshold_db: -16}
+      - Bitcrush: {bit_depth: 8}
+      - Gain: {gain_db: 9}
+
+  broadcast:
+    label: "News broadcast"
+    about: "Loud, compressed announcer with a drifting signal. TV, radio news, PA systems."
+    effects:
+      - Compressor: {threshold_db: -28, ratio: 10, attack_ms: 2, release_ms: 120}
+      - Static: {amount: 0.15, crackle: 0.35}
+      - HighpassFilter: {cutoff_frequency_hz: 280}
+      - HighpassFilter: {cutoff_frequency_hz: 280}
+      - LowpassFilter: {cutoff_frequency_hz: 4500}
+      - LowpassFilter: {cutoff_frequency_hz: 4500}
+      - PeakFilter: {cutoff_frequency_hz: 1800, gain_db: 5, q: 0.9}
+      - Distortion: {drive_db: 6}
+      - Phaser: {rate_hz: 0.15, depth: 0.25, mix: 0.15}
+      - Reverb: {room_size: 0.15, wet_level: 0.06, dry_level: 1.0}
+
+  authority:
+    label: "Cold authority"
+    about: "Slightly deeper with a little room around it. Officers, nobles, inquisitors."
+    effects:
+      - PitchShift: {semitones: -1}
+      - LowShelfFilter: {cutoff_frequency_hz: 200, gain_db: 3}
+      - Reverb: {room_size: 0.3, damping: 0.8, wet_level: 0.12, dry_level: 0.95}
+      - Gain: {gain_db: -7}
+
+  ghost:
+    label: "Ghost / spirit"
+    about: "Distant and echoing, with a shimmer. Spirits, visions, voices from beyond."
+    effects:
+      - PitchShift: {semitones: -3}
+      - HighpassFilter: {cutoff_frequency_hz: 300}
+      - Chorus: {rate_hz: 0.3, depth: 0.4, mix: 0.5}
+      - Delay: {delay_seconds: 0.18, feedback: 0.35, mix: 0.3}
+      - Reverb: {room_size: 0.9, damping: 0.3, wet_level: 0.45, dry_level: 0.6}
+      - Gain: {gain_db: 2}
+
+  elder:
+    label: "Elder"
+    about: "Lower and softer, with a little rasp. Sages, grandparents, old soldiers."
+    effects:
+      - PitchShift: {semitones: -2}
+      - LowpassFilter: {cutoff_frequency_hz: 5500}
+      - Distortion: {drive_db: 3}
+      - Compressor: {threshold_db: -20, ratio: 3}
+      - Gain: {gain_db: 1}

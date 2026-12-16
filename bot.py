@@ -1,11 +1,12 @@
-"""BD-13: GM console bot for tabletop campaigns.
+"""BD-13: a GM console bot for any tabletop campaign on Discord.
 
-Run during a session. Slash commands (GM role only):
-  /join  /leave                 connect BD-13 to your voice channel
-  /scene <name>                 run a scene preset (music, posts, tracker resets, sound)
+Run setup.py first; it writes everything in campaign/. During a session (GM role only
+unless noted):
+  /join  /leave                 connect the bot to your voice channel
+  /scene <name>                 run a scene preset (music, posts, tracker changes, sound)
   /scenes                       list scene presets
-  /alert up|down|set|reset      shortcut for the Alert tracker
-  /track <name> <action> [n]    any tracker (Alert, Escape, ...)
+  /track <name> <action> [n]    any tracker (danger clocks, chases, countdowns...)
+  /roll ...                     dice for your game system, posted to the table (anyone)
   /sfx <name>                   play a sound effect over the music
   /music stop|resume|volume     music controls
   /npc <name> <message>         post as an NPC, with their name and avatar
@@ -13,12 +14,11 @@ Run during a session. Slash commands (GM role only):
   /schedule                     list scheduled posts and their status
   /reload                       reload the YAML files after you edit them
   /soundboard-sync              upload short sfx clips to the server soundboard
-  /autosfx on|off|status|test   sounds that play by themselves on dice rolls
-  /recap                        session recap; BD-13 writes it up for #session-log
-  /job post|new|close|list      contracts on #job-board
-  /destiny roll|set|show        the Destiny Pool card (players and GM flip points with buttons)
-  /obligation roll|list|set|remove   the session Obligation check, privately
+  /autosfx on|off|status|test   sounds that play by themselves on other bots' dice rolls
+  /recap                        session recap, optionally written up in the bot's voice (Claude API)
+  /job post|new|close|list      postings on the job / quest board
   /voice [name]                 switch the Voice Box voice (also follows /npc and /scene)
+Plus the extra commands of your game system (see systems/).
 """
 
 import asyncio
@@ -35,10 +35,25 @@ from discord.ext import tasks
 from mixer import Mixer, list_audio, AUDIO_EXT
 import autosfx
 import logbook
-import table
+import systems
 import voicelink
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load_env(path=os.path.join(BASE, ".env")):
+    """Read KEY=value lines from .env (written by setup.py) into the environment."""
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip().strip('"'))
+
+
+load_env()
 
 
 class _Tee:
@@ -123,10 +138,15 @@ class BD13(discord.Client):
         self.handouts = load_yaml("handouts.yaml").get("handouts", {})
         self.schedule = load_yaml("schedule.yaml").get("posts", []) or []
         self.autosfx = load_yaml("autosfx.yaml") or {}
+        self.system = systems.get(self.cfg.get("system"))
         if "autosfx_enabled" in self.state:
             self.autosfx["enabled"] = self.state["autosfx_enabled"]
         for name, tr in self.trackers.items():
             self.state["trackers"].setdefault(name, tr.get("start", tr.get("min", 0)))
+
+    @property
+    def name(self):
+        return self.cfg.get("bot_name", "BD-13")
 
     @property
     def guild(self):
@@ -152,14 +172,15 @@ class BD13(discord.Client):
         self.scheduler.start()
 
     async def on_ready(self):
-        print(f"BD-13 online as {self.user} in {self.guild.name if self.guild else '?'}")
+        print(f"{self.name} online as {self.user} in {self.guild.name if self.guild else '?'}"
+              f" · game system: {self.system.name}")
         print("Commands are registered. Type /join in Discord to start.")
         await self.sync_own_avatar()
 
     async def sync_own_avatar(self):
-        """Use campaign/avatars/bd13.png as BD-13's profile picture when it changes."""
+        """Use the bot_avatar image (settings.yaml) as the bot's profile picture when it changes."""
         import hashlib
-        fp = path_in_campaign(self.cfg.get("bot_avatar", "avatars/bd13.png"))
+        fp = path_in_campaign(self.cfg.get("bot_avatar", "avatars/bot.png"))
         if not fp or not os.path.isfile(fp):
             return
         data = open(fp, "rb").read()
@@ -170,7 +191,7 @@ class BD13(discord.Client):
             await self.user.edit(avatar=data)
             self.state["bot_avatar_sha1"] = digest
             save_state(self.state)
-            print("[avatar] BD-13's profile picture updated from bd13.png")
+            print(f"[avatar] profile picture updated from {os.path.basename(fp)}")
         except discord.HTTPException as e:
             print(f"[avatar] Discord refused the new picture (try again in an hour): {e}")
 
@@ -182,7 +203,7 @@ class BD13(discord.Client):
         if message.author.id == (self.user.id if self.user else 0):
             return
         if not (message.author.bot or message.webhook_id):
-            return  # only bot posts (RPG Sessions), never players' chat
+            return  # only other dice bots' posts, never players' chat
         if message.webhook_id and any(getattr(h, "id", None) == message.webhook_id
                                       for h in self.webhook_cache.values()):
             return  # our own NPC posts
@@ -190,9 +211,9 @@ class BD13(discord.Client):
         if chans and getattr(message.channel, "name", None) not in chans:
             return
         text = autosfx.message_text(message)
-        if not autosfx.looks_like_roll(text):
+        if not self.system.looks_like_roll(text):
             return
-        picks = autosfx.choose(text, rules)
+        picks = autosfx.choose(text, rules, self.system)
         if rules.get("log_rolls"):
             flat = " | ".join(text.split("\n"))[:300]
             print(f"[autosfx] roll by {message.author.name}: {flat} -> {[p[0] for p in picks] or 'no sound'}")
@@ -243,7 +264,7 @@ class BD13(discord.Client):
         if avatar and os.path.isfile(avatar):
             with open(avatar, "rb") as f:
                 avatar_bytes = f.read()
-        wh = await channel.create_webhook(name=hook_name, avatar=avatar_bytes, reason="BD-13 NPC voice")
+        wh = await channel.create_webhook(name=hook_name, avatar=avatar_bytes, reason=f"{self.name} NPC posts")
         self.webhook_cache[cache_key] = wh
         return wh
 
@@ -490,7 +511,7 @@ def register_commands(bot: BD13):
                 discord.utils.get(inter.user.roles, name=role) or inter.user.guild_permissions.administrator
             ):
                 return True
-            await inter.response.send_message("Only the Game Master can use BD-13.", ephemeral=True)
+            await inter.response.send_message(f"Only the Game Master can use {bot.name}.", ephemeral=True)
             return False
         return app_commands.check(predicate)
 
@@ -520,14 +541,33 @@ def register_commands(bot: BD13):
         return [app_commands.Choice(name=f"{k} · {v.get('title', '')}"[:100], value=k)
                 for k, v in bot.handouts.items() if current.lower() in k.lower()][:25]
 
-    # --- captain's log and bounty board (logbook.py)
+    # --- dice: /roll posts to the table and plays the matching sound
+    async def after_roll(inter, msg, keys, why=None):
+        who = inter.user.display_name
+        text = f"**{who}**" + (f" · *{why}*" if why else "") + f"\n{msg}"
+        ch = bot.channel(bot.cfg.get("table_channel"))
+        if ch is not None and getattr(inter.channel, "id", None) != ch.id:
+            await ch.send(text)
+            await inter.response.send_message(f"Rolled in #{ch.name}.", ephemeral=True)
+        else:
+            await inter.response.send_message(text)
+        if bot.autosfx.get("enabled", True) and bot.vc and bot.vc.is_connected():
+            picks = autosfx.choose(why or "", bot.autosfx, bot.system, result_keys=keys)
+            if picks:
+                await bot.play_picks(picks)
+
+    from types import SimpleNamespace
+    ctx = SimpleNamespace(gm_only=gm_only, ok=ok, save_state=save_state, campaign=CAMPAIGN,
+                          load_yaml=load_yaml, after_roll=after_roll)
+    bot.system.register_roll(bot, tree, ctx)
+    bot.system.register(bot, tree, ctx)
+
+    # --- session log and job board (logbook.py)
     logbook.register(bot, tree, gm_only, ok, ac_npc, CAMPAIGN, load_yaml, save_state)
-    # --- Destiny Pool and Obligation (table.py)
-    table.register(bot, tree, gm_only, ok, CAMPAIGN, save_state)
     voicelink.register(bot, tree, gm_only, ok, load_yaml)
 
     # --- voice
-    @tree.command(name="join", description="BD-13 joins your voice channel")
+    @tree.command(name="join", description="The bot joins your voice channel")
     @gm_only()
     async def join(inter: discord.Interaction):
         await inter.response.defer(ephemeral=True)
@@ -536,7 +576,7 @@ def register_commands(bot: BD13):
         else:
             await ok(inter, "Join a voice channel first (or set voice_channel in settings.yaml).")
 
-    @tree.command(name="leave", description="BD-13 leaves voice")
+    @tree.command(name="leave", description="The bot leaves voice")
     @gm_only()
     async def leave(inter: discord.Interaction):
         if bot.vc:
@@ -591,29 +631,6 @@ def register_commands(bot: BD13):
         info = bot.tracker_level_info(name, v)
         await ok(inter, f"{tr.get('label', name)} → **{v}** {info.get('name', '')}")
 
-    alert = app_commands.Group(name="alert", description="Alert track")
-
-    @alert.command(name="up", description="Raise Alert")
-    @gm_only()
-    async def alert_up(inter: discord.Interaction, amount: int = 1):
-        await do_track(inter, "alert", "up", amount)
-
-    @alert.command(name="down", description="Lower Alert (spent Intel, looped sensors)")
-    @gm_only()
-    async def alert_down(inter: discord.Interaction, amount: int = 1):
-        await do_track(inter, "alert", "down", amount)
-
-    @alert.command(name="set", description="Set Alert to a level")
-    @gm_only()
-    async def alert_set(inter: discord.Interaction, level: int):
-        await do_track(inter, "alert", "set", level)
-
-    @alert.command(name="reset", description="Reset Alert to 0")
-    @gm_only()
-    async def alert_reset(inter: discord.Interaction):
-        await do_track(inter, "alert", "reset")
-
-    tree.add_command(alert)
 
     @tree.command(name="track", description="Change any tracker")
     @app_commands.autocomplete(name=ac_tracker)
@@ -699,7 +716,7 @@ def register_commands(bot: BD13):
 
     @tree.command(name="autosfx", description="Sounds that play by themselves on dice rolls")
     @app_commands.choices(action=[app_commands.Choice(name=a, value=a) for a in ("on", "off", "status", "test")])
-    @app_commands.describe(text="For 'test': pretend roll text, e.g. 'shoot the trooper 1 Triumph'")
+    @app_commands.describe(text="For 'test': pretend roll text, e.g. 'attack with sword, natural 20'")
     @gm_only()
     async def autosfx_cmd(inter: discord.Interaction, action: app_commands.Choice[str], text: str = None):
         a = action.value
@@ -711,18 +728,20 @@ def register_commands(bot: BD13):
         elif a == "status":
             r = bot.autosfx
             sounds = bot.sfx_files()
+            results = {**bot.system.result_sounds, **(r.get("result_sounds") or {})}
             missing = sorted(({x["sfx"] for x in r.get("action_rules", []) or []} |
-                              {v for v in (r.get("result_sounds") or {}).values() if v}) - set(sounds))
+                              {v for v in results.values() if v}) - set(sounds))
             await ok(inter, "\n".join([
                 f"**Auto sfx:** {'✅ on' if r.get('enabled') else '⏸️ off'}",
                 f"**Listening in:** {', '.join(r.get('channels') or []) or 'every channel'}",
-                f"**Rules:** {len(r.get('action_rules') or [])} action, {len(r.get('result_sounds') or {})} result",
+                f"**Game system:** {bot.system.name}",
+                f"**Rules:** {len(r.get('action_rules') or [])} action words, {len(results)} result sounds",
                 f"**Voice:** {'✅' if bot.vc and bot.vc.is_connected() else '❌ not in voice (run /join)'}",
                 f"**Missing sound files:** {', '.join(missing) or 'none'}",
             ]))
         else:
-            sample = text or "shoot the trooper: 2 Successes, 1 Triumph"
-            picks = autosfx.choose(sample, bot.autosfx)
+            sample = text or "attack: rolled 2 successes, 1 triumph, natural 20, critical"
+            picks = autosfx.choose(sample, bot.autosfx, bot.system)
             if not (bot.vc and bot.vc.is_connected()):
                 await inter.response.defer(ephemeral=True)
                 await bot.ensure_voice(inter.user)
@@ -752,9 +771,9 @@ def register_commands(bot: BD13):
             done = " and ".join(k for k in ("icon", "banner") if k in kwargs)
             await ok(inter, f"🖼️ Server {done} updated." + ("\n" + "\n".join(notes) if notes else ""))
         except discord.Forbidden:
-            await ok(inter, "BD-13 needs the **Manage Server** permission to change the server icon.")
+            await ok(inter, f"{bot.name} needs the **Manage Server** permission to change the server icon.")
 
-    @tree.command(name="status", description="BD-13 diagnostics: voice, FFmpeg, music")
+    @tree.command(name="status", description="Diagnostics: voice, FFmpeg, music")
     @gm_only()
     async def status(inter: discord.Interaction):
         import shutil
@@ -767,6 +786,7 @@ def register_commands(bot: BD13):
             f"**FFmpeg:** {ff or '❌ NOT FOUND on PATH'}",
             f"**Voice:** {'✅ connected to ' + vc.channel.name if connected else '❌ not connected (run /join)'}",
             f"**Audio player running:** {'✅' if playing else '❌'}",
+            f"**Game system:** {bot.system.name}",
             f"**Scene:** {bot.state.get('scene') or 'none'}",
             f"**Music path:** {bot.mixer.current_music_path or 'none'}",
             f"**Music files in bed:** {len(layer.files) if layer else 0}",
@@ -791,8 +811,8 @@ def register_commands(bot: BD13):
             lines.append("**PyNaCl:** ❌ missing (pip install PyNaCl)")
         await ok(inter, "\n".join(lines))
 
-    @tree.command(name="reset-session", description="Reset trackers and scene; optionally clear BD-13's messages")
-    @app_commands.describe(clear_messages="Also delete BD-13 and NPC posts in the table channel and #star-charts (last 200 messages)")
+    @tree.command(name="reset-session", description="Reset trackers and scene; optionally clear the bot's messages")
+    @app_commands.describe(clear_messages="Also delete bot and NPC posts in the table and handout channels (last 200 messages)")
     @gm_only()
     async def reset_session(inter: discord.Interaction, clear_messages: bool = False):
         await inter.response.defer(ephemeral=True)
@@ -817,7 +837,8 @@ def register_commands(bot: BD13):
             for h in bot.handouts.values():
                 if h.get("channel"):
                     names.add(h["channel"])
-            names.discard("news-broadcasts")
+            for keep in bot.cfg.get("reset_keep_channels") or []:
+                names.discard(keep)
             hook_ids = {wh.id for wh in bot.webhook_cache.values()}
 
             def mine(m):
@@ -834,7 +855,7 @@ def register_commands(bot: BD13):
                     print(f"[reset] could not clear #{n}: {e}")
         msg = "🔄 Session reset: trackers back to start, scene cleared, music stopped."
         if clear_messages:
-            msg += f" Deleted {removed} BD-13/NPC messages."
+            msg += f" Deleted {removed} bot and NPC messages."
         await ok(inter, msg)
 
     @tree.command(name="soundboard-sync", description="Upload short sfx clips to the server soundboard")
@@ -862,7 +883,7 @@ def register_commands(bot: BD13):
 
 
 def single_instance():
-    """Refuse to start a second BD-13 (two copies = double sounds and double posts)."""
+    """Refuse to start a second copy (two copies = double sounds and double posts)."""
     import socket
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     try:
@@ -876,10 +897,10 @@ def main():
     _lock = single_instance()  # noqa: F841
     token = os.environ.get("BD13_TOKEN") or os.environ.get("DISCORD_TOKEN")
     if not token:
-        sys.exit("Set the BD13_TOKEN environment variable to your bot token first.")
+        sys.exit("No bot token found. Run setup.py (it saves the token in .env), or set BD13_TOKEN.")
     bot = BD13()
     if not bot.cfg.get("guild_id"):
-        sys.exit("Put your server ID in campaign/settings.yaml (guild_id).")
+        sys.exit("No server ID in campaign/settings.yaml. Run setup.py, or fill in guild_id by hand.")
     import logging
     bot.run(token, log_handler=logging.StreamHandler(sys.stderr), log_level=logging.INFO)
 

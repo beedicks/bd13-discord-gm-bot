@@ -1,0 +1,73 @@
+# ─────────────────────────────────────────────────────────────
+#  Genre presets for auto sound effects  ·  setup.py copies one into
+#  campaign/autosfx.yaml. Words in a roll's comment, attack or skill name
+#  pick a sound; the first rule that matches wins.
+#  Sound names are files in campaign/audio/sfx/ (fetch_sfx.py builds them).
+# ─────────────────────────────────────────────────────────────
+genres:
+
+  fantasy:
+    label: "Fantasy"
+    action_rules:
+      - sfx: spell
+        words: [spell, cast, casts, fireball, magic missile, eldritch, arcana, cantrip, ritual, smite]
+      - sfx: sword
+        words: [sword, longsword, shortsword, greatsword, rapier, scimitar, axe, greataxe, dagger, slash, stab, melee, attack]
+      - sfx: bow
+        words: [bow, longbow, shortbow, crossbow, arrow, bolt, ranged]
+      - sfx: explosion
+        words: [explode, explosion, bomb, alchemist, thunderwave]
+      - sfx: wood-door
+        words: [door, lockpick, thieves' tools, pick the lock]
+      - sfx: page-turn
+        words: [history, investigation, religion, research, read, library]
+      - sfx: coins
+        words: [persuasion, haggle, bribe, gold, pay, coins]
+      - sfx: chest-open
+        words: [chest, loot, treasure, search]
+
+  sci-fi:
+    label: "Science fiction"
+    action_rules:
+      - sfx: blaster-heavy
+        words: [gunnery, "ranged (heavy)", ranged heavy, rifle, repeater, cannon, turret, laser cannon]
+      - sfx: blaster-volley
+        words: [suppress, suppressing, autofire, auto-fire, spray, volley]
+      - sfx: blaster
+        words: [shoot, shoots, shot, blast, blaster, fire, fires, "ranged (light)", ranged light, pistol]
+      - sfx: melee
+        words: [melee, brawl, punch, kick, stab, slash, swing, knife, blade]
+      - sfx: explosion
+        words: [grenade, detonator, explode, explosive, bomb, demolition]
+      - sfx: fighter-flyby
+        words: [piloting, pilot, evade, evasive, dogfight]
+      - sfx: hyperspace-jump
+        words: [astrogation, navigation, jump, warp]
+      - sfx: computer
+        words: [computers, slice, slicing, hack, terminal, override]
+      - sfx: door
+        words: [skulduggery, lockpick, lock, door]
+      - sfx: credits
+        words: [negotiation, haggle, bribe, credits, pay]
+
+  modern:
+    label: "Modern / horror / investigation"
+    action_rules:
+      - sfx: blaster
+        words: [shoot, shot, fire, pistol, handgun, revolver, rifle, shotgun, firearms]
+      - sfx: melee
+        words: [melee, brawl, punch, kick, fight, knife, bat, club]
+      - sfx: explosion
+        words: [dynamite, grenade, explode, explosion, bomb]
+      - sfx: wood-door
+        words: [door, locksmith, lockpick, break in]
+      - sfx: page-turn
+        words: [library use, library, occult, history, research, read]
+      - sfx: computer
+        words: [computer use, hack, phone, electronics]
+      - sfx: coins
+        words: [credit rating, bribe, pay, money]
+
+  none:
+    label: "No action sounds (result stings only)"
+    action_rules: []

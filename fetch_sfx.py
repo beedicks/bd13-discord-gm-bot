@@ -1,4 +1,4 @@
-"""Builds BD-13's sound-effect library.
+"""Builds BD-13's sound-effect library (sci-fi, fantasy and modern sounds).
 
 Uses four free CC0 sound packs from Kenney (kenney.nl) that you download
 with your browser into your Downloads folder. It picks the right
@@ -51,16 +51,27 @@ RECIPES = {
     "fighter-flyby":   ("file", "sci-fi-sounds", "Audio/spaceEngineSmall_002.ogg", "asetrate=48000*1.35,aresample=48000,afade=t=in:d=0.5,afade=t=out:st=1.8:d=1.0"),
     "hyperspace-jump": ("mix", [("digital-audio", "Audio/phaserUp5.ogg", 0),
                                 ("sci-fi-sounds", "Audio/lowFrequency_explosion_000.ogg", 450)], ""),
-    # tech and the Force
+    # tech
     "door":            ("file", "sci-fi-sounds", "Audio/doorOpen_000.ogg", ""),
     "comm-beep":       ("file", "digital-audio", "Audio/twoTone1.ogg", ""),
     "computer":        ("file", "sci-fi-sounds", "Audio/computerNoise_000.ogg", ""),
     "force":           ("file", "sci-fi-sounds", "Audio/forceField_000.ogg", ""),
-    # dice results
-    "triumph":         ("file", "digital-audio", "Audio/zapThreeToneUp.ogg", ""),
-    "despair":         ("file", "digital-audio", "Audio/zapThreeToneDown.ogg", ""),
-    # misc
+    # dice results (every game system uses these two)
+    "success-sting":   ("file", "digital-audio", "Audio/zapThreeToneUp.ogg", ""),
+    "fail-sting":      ("file", "digital-audio", "Audio/zapThreeToneDown.ogg", ""),
+    # money
     "credits":         ("file", "rpg-audio", "Audio/handleCoins.ogg", ""),
+    "coins":           ("file", "rpg-audio", "Audio/handleCoins2.ogg", ""),
+    # fantasy
+    "sword":           ("mix", [("rpg-audio", "Audio/drawKnife1.ogg", 0),
+                                ("rpg-audio", "Audio/knifeSlice.ogg", 260)], ""),
+    "bow":             ("file", "rpg-audio", "Audio/knifeSlice2.ogg", "asetrate=48000*0.8,aresample=48000"),
+    "spell":           ("mix", [("digital-audio", "Audio/phaserUp3.ogg", 0),
+                                ("sci-fi-sounds", "Audio/forceField_000.ogg", 150)], "aecho=0.8:0.6:60:0.3"),
+    "wood-door":       ("file", "rpg-audio", "Audio/doorOpen_1.ogg", ""),
+    "page-turn":       ("file", "rpg-audio", "Audio/bookFlip1.ogg", ""),
+    "chest-open":      ("mix", [("rpg-audio", "Audio/metalLatch.ogg", 0),
+                                ("rpg-audio", "Audio/creak1.ogg", 180)], ""),
     # generated alarms (original sounds made by FFmpeg)
     "klaxon":          ("synth", "0.35*sgn(sin(2*PI*(520+180*gte(mod(t\\,1.2)\\,0.6))*t))", 5.0),
     "alarm-short":     ("synth", "0.35*sgn(sin(2*PI*(420+520*mod(t\\,0.6)/0.6)*t))", 1.8),
@@ -164,12 +175,15 @@ def main():
             for p, path in needed:
                 if p != pack:
                     continue
+                member = next((n for n in z.namelist()
+                               if n == path or n.endswith("/" + path)
+                               or n.lower().endswith("/" + path.split("/")[-1].lower())), None)
+                if member is None:
+                    print(f"       (not in this pack: {path})")
+                    continue
                 out = os.path.join(tmp, pack, path.replace("/", os.sep))
                 os.makedirs(os.path.dirname(out), exist_ok=True)
                 with open(out, "wb") as f:
-                    member = next((n for n in z.namelist()
-                                   if n == path or n.endswith("/" + path)
-                                   or n.lower().endswith(path.split("/")[-1].lower())), path)
                     f.write(z.read(member))
                 extracted[(p, path)] = out
 
@@ -181,11 +195,14 @@ def main():
                 kb = os.path.getsize(dest) // 1024
                 print(f"[ ok ] {name:16} {kb} KB")
                 ok += 1
+            except KeyError as e:
+                print(f"[skip] {name:16} source sound missing from the pack: {e}")
+                failed += 1
             except Exception as e:
                 print(f"[FAIL] {name:16} {e}")
                 failed += 1
         print(f"\nDone. Built {ok}, failed {failed}.")
-        print("In Discord: /reload, then try /sfx blaster. Optional: /soundboard-sync.")
+        print("In Discord: /reload, then try /sfx success-sting. Optional: /soundboard-sync.")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
