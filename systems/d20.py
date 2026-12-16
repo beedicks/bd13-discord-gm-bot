@@ -9,7 +9,7 @@ import re
 import discord
 from discord import app_commands
 
-from .base import GameSystem, has_word, roll_expression, rng
+from .base import GameSystem, roll_expression, rng, show_dice
 
 NAT20 = re.compile(r"d20\s*\(\s*(?:\*\*)?20(?:\*\*)?\s*\)", re.I)   # Avrae: 1d20 (**20**) + 5
 NAT1 = re.compile(r"d20\s*\(\s*(?:\*\*)?1(?:\*\*)?\s*\)", re.I)
@@ -50,7 +50,7 @@ class D20(GameSystem):
             nat = pick
         else:
             dice, kept, total, sides, mod = roll_expression(expr)
-            shown = ", ".join(f"**{d}**" if d in kept else f"~~{d}~~" for d in dice)
+            shown = show_dice(dice, kept)
             msg = f"🎲 `{expr}` → [{shown}]" + (f" {mod:+d}" if mod else "") + f" = **{total}**"
             nat = dice[0] if sides == 20 and len(dice) == 1 else None
         keys = []

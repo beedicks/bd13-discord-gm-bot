@@ -28,7 +28,10 @@ def has_word(text, word):
 
 
 def roll_expression(expr):
-    """Roll '2d6+1', 'd20', '4d6kh3', 'd%'. Returns (dice, kept, total) or raises ValueError."""
+    """Roll '2d6+1', 'd20', '4d6kh3', 'd%'.
+
+    Returns (dice, kept_positions, total, sides, modifier), or raises ValueError.
+    """
     m = DICE_EXPR.match(expr or "")
     if not m:
         raise ValueError(f"I can't read '{expr}'. Try something like 2d6+1, d20 or 4d6kh3.")
@@ -37,12 +40,17 @@ def roll_expression(expr):
     if not (1 <= count <= 100 and 2 <= sides <= 1000):
         raise ValueError("Keep it to 100 dice or fewer, with 2 to 1000 sides.")
     dice = [rng.randint(1, sides) for _ in range(count)]
-    kept = list(dice)
+    kept = set(range(count))
     if m.group(3):
         n = max(1, min(count, int(m.group(4))))
-        kept = sorted(dice, reverse=m.group(3).lower() == "kh")[:n]
+        order = sorted(range(count), key=lambda i: dice[i], reverse=m.group(3).lower() == "kh")
+        kept = set(order[:n])
     mod = int(m.group(5).replace(" ", "")) if m.group(5) else 0
-    return dice, kept, sum(kept) + mod, sides, mod
+    return dice, kept, sum(dice[i] for i in kept) + mod, sides, mod
+
+
+def show_dice(dice, kept):
+    return ", ".join(f"**{d}**" if i in kept else f"~~{d}~~" for i, d in enumerate(dice))
 
 
 class GameSystem:
@@ -76,7 +84,7 @@ class GameSystem:
     def roll(self, expr, **_):
         """Return (message, result_keys)."""
         dice, kept, total, sides, mod = roll_expression(expr)
-        shown = ", ".join(f"**{d}**" if d in kept else f"~~{d}~~" for d in dice)
+        shown = show_dice(dice, kept)
         modtxt = f" {'+' if mod >= 0 else '-'} {abs(mod)}" if mod else ""
         return f"🎲 `{expr.strip()}` → [{shown}]{modtxt} = **{total}**", []
 
