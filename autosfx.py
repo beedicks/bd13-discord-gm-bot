@@ -1,12 +1,14 @@
-"""Auto sound effects: picks sounds for dice-roll posts from RPG Sessions.
+"""Auto sound effects: picks sounds for dice-roll posts from other dice bots.
 
-The rules live in campaign/autosfx.yaml. This module only reads text and
-decides which sounds to play; bot.py does the playing.
+Works with Avrae, RPG Sessions, Dice Maiden and anything else that posts rolls
+as text or embeds. The game system (systems/) decides what a roll's result was
+(a crit, a Triumph, a miss); campaign/autosfx.yaml says which sound goes with
+each result and which words in a roll pick an action sound. bot.py plays them.
 """
 
 import re
 
-DICE_WORDS = ("success", "failure", "advantage", "threat", "triumph", "despair", "rolled")
+from systems.base import has_word
 
 
 def message_text(message):
@@ -25,40 +27,33 @@ def message_text(message):
     return re.sub(r"<[@#&!]+\d+>", " ", text)     # user / channel mentions
 
 
-def looks_like_roll(text):
-    t = text.lower()
-    return any(w in t for w in DICE_WORDS)
-
-
-def _has_word(text, word):
-    pat = r"(?<![a-z0-9])" + re.escape(word.lower()) + r"(?![a-z0-9])"
-    return re.search(pat, text) is not None
-
-
-def result_count(text, word):
-    """How many of a result ('triumph', 'despair') the roll shows. 0 if none."""
-    t = text.lower()
-    nums = re.findall(r"(\d+)\s*(?:x\s*)?" + word + r"s?\b", t)
-    if nums:
-        return sum(int(n) for n in nums)
-    nums = re.findall(word + r"s?\s*[:x]?\s*(\d+)", t)
-    if nums:
-        return sum(int(n) for n in nums)
-    return 1 if _has_word(t, word) or _has_word(t, word + "s") else 0
-
-
-def choose(text, rules):
-    """Return a list of (sfx_name, delay_seconds) for this roll text."""
-    t = text.lower()
-    picks = []
+def action_sound(text, rules):
     for rule in rules.get("action_rules", []) or []:
-        if any(_has_word(t, w) for w in rule.get("words", [])):
-            picks.append((rule["sfx"], 0.0))
-            break
-    delay = float(rules.get("result_delay_ms", 700)) / 1000.0
-    results = rules.get("result_sounds", {}) or {}
-    for word, sfx in results.items():
-        if sfx and result_count(t, word) > 0:
-            picks.append((sfx, delay if picks else 0.0))
-            break  # one result sting per roll (triumph listed first wins)
+        if any(has_word(text, w) for w in rule.get("words", [])):
+            return rule["sfx"]
+    return None
+
+
+def result_sound(keys, rules, system):
+    mapping = {**system.result_sounds, **(rules.get("result_sounds") or {})}
+    for k in keys:
+        if mapping.get(k):
+            return mapping[k]
+    return None
+
+
+def choose(text, rules, system, result_keys=None):
+    """Return a list of (sfx_name, delay_seconds) for this roll.
+
+    result_keys: already known (from our own /roll); otherwise the system reads them from the text.
+    """
+    picks = []
+    act = action_sound(text, rules) if text else None
+    if act:
+        picks.append((act, 0.0))
+    keys = result_keys if result_keys is not None else system.detect(text)
+    res = result_sound(keys, rules, system)
+    if res:
+        delay = float(rules.get("result_delay_ms", 700)) / 1000.0
+        picks.append((res, delay if picks else 0.0))
     return picks
