@@ -62,6 +62,9 @@ class _Tee:
         self.stream = stream
         self.file = open(path, "a", encoding="utf-8", buffering=1)
 
+    def isatty(self):
+        return bool(getattr(self.stream, "isatty", lambda: False)())
+
     def write(self, data):
         try:
             self.stream.write(data)
@@ -899,8 +902,9 @@ def main():
     if not token:
         sys.exit("No bot token found. Run setup.py (it saves the token in .env), or set BD13_TOKEN.")
     bot = BD13()
-    if not bot.cfg.get("guild_id"):
-        sys.exit("No server ID in campaign/settings.yaml. Run setup.py, or fill in guild_id by hand.")
+    if not str(bot.cfg.get("guild_id", "")).strip().isdigit():
+        sys.exit("No Discord server ID in campaign/settings.yaml yet. Run setup.py (it fills it in), "
+                 "or paste your server ID into guild_id by hand.")
     import logging
     bot.run(token, log_handler=logging.StreamHandler(sys.stderr), log_level=logging.INFO)
 

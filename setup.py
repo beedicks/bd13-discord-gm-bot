@@ -42,7 +42,7 @@ INPUT = input  # tests swap this for scripted answers
 def _ansi():
     if os.name == "nt":
         os.system("")  # turns on colour codes in the Windows console
-    return sys.stdout.isatty()
+    return bool(getattr(sys.stdout, "isatty", lambda: False)())
 
 
 COLOR = _ansi()
