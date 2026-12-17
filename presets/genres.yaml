@@ -53,7 +53,7 @@ genres:
   modern:
     label: "Modern / horror / investigation"
     action_rules:
-      - sfx: blaster
+      - sfx: gunshot
         words: [shoot, shot, fire, pistol, handgun, revolver, rifle, shotgun, firearms]
       - sfx: melee
         words: [melee, brawl, punch, kick, fight, knife, bat, club]

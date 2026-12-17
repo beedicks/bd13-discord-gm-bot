@@ -136,7 +136,7 @@ These are audio effects, not AI voice cloning. They make you sound different, no
 ## Audio
 
 - **Music:** put MP3, OGG, WAV or FLAC files in `campaign/audio/music/<folder>/`. One file loops, and several make a shuffled playlist. Free tabletop music is available from sites like Tabletop Audio; check each license.
-- **Sound effects:** `fetch_sfx.bat` builds a starter library of dice stings, swords, spells, doors, coins, blasters and alarms from Kenney's free CC0 packs. You can also add your own to `campaign/audio/sfx/`, where the file name becomes the command (`thunder.mp3` gives `/sfx thunder`).
+- **Sound effects:** `fetch_sfx.bat` builds a starter library of dice stings, swords, spells, doors, coins, gunshots, blasters and alarms from Kenney's free CC0 packs. You can also add your own to `campaign/audio/sfx/`, where the file name becomes the command (`thunder.mp3` gives `/sfx thunder`).
 - **Auto sounds:** edit the word lists in `campaign/autosfx.yaml`, then `/reload`. `/autosfx test text: fireball` lets you try one.
 - If audio is missing, nothing breaks; that scene just stays quiet.
 

@@ -33,7 +33,7 @@ PACKS = ["sci-fi-sounds", "digital-audio", "interface-sounds", "rpg-audio"]
 # output name -> recipe
 #   ("file", pack, path_in_zip, extra_filter)
 #   ("mix",  [(pack, path, delay_ms), ...], extra_filter)
-#   ("synth", lavfi_expression, seconds)
+#   ("synth", lavfi_expression, seconds[, audio_filter])
 RECIPES = {
     # weapons and combat
     "blaster":         ("file", "sci-fi-sounds", "Audio/laserSmall_000.ogg", ""),
@@ -43,6 +43,8 @@ RECIPES = {
                                 ("sci-fi-sounds", "Audio/laserLarge_001.ogg", 330),
                                 ("sci-fi-sounds", "Audio/laserSmall_003.ogg", 520),
                                 ("sci-fi-sounds", "Audio/laserSmall_001.ogg", 700)], ""),
+    "gunshot":         ("synth", "0.9*(2*random(0)-1)*exp(-t*32)+0.8*sin(2*PI*(95-45*t)*t)*exp(-t*12)", 0.9,
+                        "lowpass=f=5000,afade=t=out:st=0.55:d=0.35"),
     "melee":           ("file", "sci-fi-sounds", "Audio/impactMetal_000.ogg", ""),
     "explosion":       ("file", "sci-fi-sounds", "Audio/explosionCrunch_000.ogg", ""),
     # ships
@@ -133,10 +135,11 @@ def build(ff, name, recipe, extracted, dest):
         cmd += ["-filter_complex", fc, "-map", "[out]", *OUT_ARGS, dest]
         run(cmd)
     elif kind == "synth":
-        _, expr, secs = recipe
+        _, expr, secs, *custom = recipe
+        shape = custom[0] if custom else f"lowpass=f=3500,afade=t=in:d=0.05,afade=t=out:st={secs-0.3}:d=0.3"
         run([ff, "-y", "-loglevel", "error", "-f", "lavfi",
              "-i", f"aevalsrc={expr}:s=48000:d={secs}",
-             "-af", f"lowpass=f=3500,afade=t=in:d=0.05,afade=t=out:st={secs-0.3}:d=0.3,{LEVEL}",
+             "-af", f"{shape},{LEVEL}",
              *OUT_ARGS, dest])
 
 
